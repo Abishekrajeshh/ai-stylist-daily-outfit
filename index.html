@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI Stylist: Daily Outfit Planner</title>
+  <meta name="description" content="Daily outfit planner that builds looks from your own wardrobe using weather, occasion, and style rules.">
+  <meta property="og:title" content="AI Stylist: Daily Outfit Planner">
+  <meta property="og:description" content="Outfits from the clothes you already own, picked for the weather and your plans.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f3f5f4">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="#today">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M16 9V7.500a3 3 0 1 0-3-3M16 9 2.500 18.500c-1 .8-.5 2.500.9 2.500h25.200c1.400 0 1.900-1.700.9-2.500z"/></svg>
+      AI Stylist
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M5 19l1.700-1.700M17.300 6.700 19 5"/></svg>Today</a>
+      <a href="#wardrobe" data-tab="wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 3 3 6l1.500 5L7 10v11h10V10l2.500 1L21 6l-5.500-3a3.500 3.500 0 0 1-7 0z"/></svg>Wardrobe</a>
+      <a href="#week" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8.500 2.500V7M15.500 2.500V7"/></svg>Week</a>
+      <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>Saved</a>
+      <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c1-4.500 4.500-6 8.500-6s7.500 1.500 8.500 6"/></svg>Profile</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <section class="view" id="view-today" aria-labelledby="h-today">
+      <div class="today">
+        <div class="today-side">
+          <h1 id="h-today">You have the clothes. Here’s the outfit.</h1>
+          <p class="lede" id="greeting"></p>
+          <form id="today-form" class="panel">
+            <fieldset class="field"><legend>Where are you going?</legend><div class="pills" id="occasion-chips"></div></fieldset>
+            <div class="row-2">
+              <label class="field">Day <select name="day"></select></label>
+              <fieldset class="field"><legend>Weather</legend>
+                <div class="seg" id="rain-seg">
+                  <label><input type="radio" name="rain" value="no"><span>Dry</span></label>
+                  <label><input type="radio" name="rain" value="yes"><span>Rain</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="field">
+              <div class="temp-head">
+                <label for="temp">Temperature</label>
+                <span class="temp-side"><output id="temp-out" for="temp"></output>
+                  <button type="button" class="text-btn" data-act="unit"></button></span>
+              </div>
+              <input type="range" id="temp" name="temp" min="-10" max="42" step="1">
+            </div>
+            <fieldset class="field"><legend>Mood</legend><div class="seg" id="mood-seg"></div></fieldset>
+            <button class="btn btn-main" type="submit">Pick my outfit</button>
+          </form>
+        </div>
+        <div class="look" id="look" tabindex="-1" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-wardrobe" aria-labelledby="h-wardrobe" hidden>
+      <div class="view-head">
+        <div><h1 id="h-wardrobe">Wardrobe</h1><p class="lede" id="wardrobe-count"></p></div>
+        <div class="head-actions"><label class="btn btn-main file-btn">Upload photos<input type="file" data-upload accept="image/*" multiple></label><button class="btn" type="button" data-act="open-add">Add by hand</button></div>
+      </div>
+      <div id="sample-note"></div>
+      <div class="chips" id="filters" role="group" aria-label="Filter wardrobe"></div>
+      <div id="wardrobe"></div>
+    </section>
+
+    <section class="view" id="view-week" aria-labelledby="h-week" hidden>
+      <div class="view-head">
+        <div><h1 id="h-week">Your week</h1><p class="lede">Set each day’s plan and weather. The starting temperature is only a placeholder.</p></div>
+        <button class="btn btn-main" type="button" data-act="plan-week">Plan my week</button>
+      </div>
+      <div class="week" id="week"></div>
+    </section>
+
+    <section class="view" id="view-saved" aria-labelledby="h-saved" hidden>
+      <div class="view-head"><div><h1 id="h-saved">Saved outfits</h1><p class="lede">Saved looks come up less often, so you don’t repeat yourself.</p></div></div>
+      <div class="saved" id="saved"></div>
+    </section>
+
+    <section class="view" id="view-profile" aria-labelledby="h-profile" hidden>
+      <div class="view-head"><div><h1 id="h-profile">Profile</h1><p class="lede">Changes save as you make them. They stay in this browser.</p></div></div>
+      <form id="profile-form" class="profile">
+        <label class="field name-field">Name <input name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="What should we call you?"></label>
+        <fieldset class="field"><legend>Style</legend><div class="seg wrap" id="style-seg"></div></fieldset>
+        <fieldset class="field"><legend>Fit</legend><div class="seg" id="fit-seg"></div></fieldset>
+        <fieldset class="field"><legend>Show outfits on</legend><div class="seg" id="figure-seg"></div></fieldset>
+        <fieldset class="field"><legend>Skin tone of the figure</legend><div class="seg" id="skin-seg"></div></fieldset>
+        <fieldset class="field"><legend>Favorite colors</legend><div class="swatches" id="likes"></div></fieldset>
+        <fieldset class="field"><legend>Colors to avoid</legend><div class="swatches" id="avoids"></div></fieldset>
+      </form>
+
+      <section class="connect" aria-labelledby="h-connect">
+        <h2 id="h-connect">Connect AI later</h2>
+        <p>Version 1 does not use an AI model. The stylist is a set of rules that runs in your browser. These connections are planned, not live.</p>
+        <ul class="providers">
+          <li>Claude <span>Not connected</span></li><li>ChatGPT <span>Not connected</span></li>
+          <li>Gemini <span>Not connected</span></li><li>OpenRouter <span>Not connected</span></li>
+        </ul>
+        <h3>Why there is no box for an API key</h3>
+        <p>An API key works like a password that can spend money. Anyone can read the code and storage of a public web page, so a key kept here could be copied and used by someone else.</p>
+        <p>A real connection needs a small backend, such as a serverless function. The key stays on the server. This page would ask the server for an outfit and never see the key.</p>
+      </section>
+
+      <section class="danger" aria-labelledby="h-reset">
+        <h2 id="h-reset">Start over</h2>
+        <p>This deletes your profile, clothes, saved outfits and week plan from this browser, then brings back the sample wardrobe.</p>
+        <button class="btn" type="button" data-act="reset">Delete everything</button>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://abishekrajesh.netlify.app/">Abishek Karnan Rajesh</a>. Your clothes and photos stay in this browser. <a href="https://github.com/Abishekrajeshh/ai-stylist-daily-outfit">View the code on GitHub</a>. <a href="#profile" data-act="go-connect">Connect AI later</a></p>
+  </footer>
+
+  <dialog id="add-dialog" aria-labelledby="h-add">
+    <form id="add-form" novalidate>
+      <div class="dialog-head"><h2 id="h-add">Add clothing</h2>
+        <button type="button" class="icon-btn" data-act="close-add" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+      <div class="dialog-body">
+        <div class="photo-row">
+          <div class="photo-preview" id="photo-preview"></div>
+          <div>
+            <label class="btn file-btn">Choose photo<input type="file" id="photo" accept="image/*"></label>
+            <button type="button" class="text-btn" id="photo-clear" data-act="clear-photo" hidden>Remove photo</button>
+            <p class="hint">Optional. Without one, you get a drawing in the color you pick.</p>
+          </div>
+        </div>
+        <label class="field">Name <input name="name" type="text" maxlength="60" required placeholder="Blue linen shirt" aria-describedby="add-error"></label>
+        <p class="error" id="add-error" role="alert"></p>
+        <div class="row-2">
+          <label class="field">Category <select name="category"></select></label>
+          <label class="field">Formality <select name="formality"></select></label>
+        </div>
+        <div class="row-2">
+          <label class="field">Season <select name="season"></select></label>
+          <label class="field" id="covers-field" hidden>What it covers <select name="covers"><option value="top">Top only</option><option value="full">Full set</option></select></label>
+        </div>
+        <fieldset class="field"><legend>Main color</legend><div class="swatches" id="add-colors"></div></fieldset>
+      </div>
+      <div class="dialog-foot"><button type="button" class="btn" data-act="close-add">Cancel</button><button class="btn btn-main" type="submit">Add to wardrobe</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="upload-dialog" aria-labelledby="h-upload">
+    <div class="dialog-head"><h2 id="h-upload">Check your photos</h2>
+      <button type="button" class="icon-btn" data-act="close-upload" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+    <div class="dialog-body">
+      <p>Say what each item is. The color is read from the photo, so change it if it looks wrong.</p>
+      <ul id="upload-rows"></ul>
+    </div>
+    <p class="error up-error" id="upload-error" role="alert"></p>
+    <div class="dialog-foot"><button type="button" class="btn" data-act="close-upload">Cancel</button><button type="button" class="btn btn-main" id="upload-save" data-act="save-upload">Add items</button></div>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="h-confirm" class="small">
+    <div class="dialog-body">
+      <h2 id="h-confirm">Delete everything?</h2>
+      <p>Your clothes, photos and saved outfits will be gone. This can’t be undone.</p>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn" data-act="reset-no">Keep my data</button><button type="button" class="btn btn-main" data-act="reset-yes">Delete everything</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="noscript">This app needs JavaScript to pick outfits. Turn it on and reload the page.</p></noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/stylist.js"></script>
+  <script src="js/garments.js"></script>
+  <script src="js/figure.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
