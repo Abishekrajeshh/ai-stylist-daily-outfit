@@ -161,6 +161,12 @@
     if (!slots.top.length) {
       slots.top = slots.layer.filter(function (x) { return x.item.category === "sweater"; });
     }
+    // White shoes stay home in the rain when another pair will do.
+    // For the gym, only another sport pair will do.
+    if (ctx.rain) {
+      const others = slots.shoes.filter(function (x) { return !isPale(x.item); });
+      if (others.some(function (x) { return ctx.occasion !== "gym" || x.item.formality === "sport"; })) slots.shoes = others;
+    }
     const keep = function (list) {
       const best = list.sort(function (a, b) { return b.s - a.s; }).slice(0, PER_SLOT);
       return best.length ? best : [null];

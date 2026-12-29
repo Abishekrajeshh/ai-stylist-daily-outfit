@@ -211,6 +211,8 @@ dialog::backdrop { background: rgb(15 22 35 / 0.6); }
 .file-btn { position: relative; background: var(--surface); }
 .file-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .file-btn:focus-within { outline: 3px solid var(--mark); outline-offset: 2px; }
+.move { margin-top: 44px; padding: 22px; background: var(--surface); border-radius: 10px; display: grid; gap: 12px; }
+.move p { color: var(--muted); max-width: 62ch; }
 .hint { font-size: 0.875rem; color: var(--muted); margin-top: 6px; }
 .error { color: var(--mark); font-weight: 600; font-size: 0.9375rem; margin-top: -6px; }
 .error:empty { display: none; }

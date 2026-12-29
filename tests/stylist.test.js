@@ -27,6 +27,29 @@ test("rain never picks white shoes or pale bottoms when there is a choice", () =
   assert.notEqual(look.shoes.color, "white");
   if (look.bottom) assert.ok(D.COLORS[look.bottom.color].light < 0.7, JSON.stringify(o) + look.bottom.name);
 }));
+test("rain rules out white and cream shoes even when they fit the day better", () => {
+  const shoe = (id, color, formality) => ({ id, name: id, category: "shoes", color, season: "all", formality });
+  const rest = W.filter((i) => i.category !== "shoes");
+  for (const color of ["white", "cream"]) {
+    const w = rest.concat(shoe("pale", color, "formal"), shoe("dark", "black", "casual"));
+    const plan = { rain: true, occasion: "interview", profile: { ...profile, likes: [color], avoids: ["black"] } };
+    const seen = [];
+    for (let i = 0; i < 12; i++) { const r = go(plan, { seen }, w); assert.equal(r.look.shoes.id, "dark"); seen.push(r.core); }
+    assert.equal(go({ ...plan, rain: false }, {}, w).look.shoes.id, "pale");
+  }
+  const only = go({ rain: true }, {}, rest.concat(shoe("pale", "white", "casual")));
+  assert.equal(only.look.shoes.id, "pale");
+  assert.ok(only.missing.some((m) => /pale/.test(m)));
+});
+test("rain does not send leather shoes to the gym", () => {
+  const shoe = (id, color, formality) => ({ id, name: id, category: "shoes", color, season: "all", formality });
+  const rest = W.filter((i) => i.category !== "shoes");
+  const w = rest.concat(shoe("white trainers", "white", "sport"), shoe("leather", "brown", "formal"));
+  const r = go({ rain: true, occasion: "gym" }, {}, w);
+  assert.equal(r.look.shoes.id, "white trainers");
+  assert.ok(r.missing.some((m) => /pale/.test(m)));
+  assert.equal(go({ rain: true, occasion: "gym" }, {}, w.concat(shoe("black trainers", "black", "sport"))).look.shoes.id, "black trainers");
+});
 test("office and interview get a formal shirt, trousers and smart shoes", () => all((o) => {
   if (!["office", "interview"].includes(o.occasion)) return;
   const { look } = go(o);

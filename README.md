@@ -20,6 +20,7 @@ This app uses my wardrobe, the weather, and my plan for the day to suggest one c
 - Keeps a wardrobe with photos, colors, seasons and formality
 - Plans Monday to Sunday, with a separate occasion and weather for each day
 - Saves outfits you like, and suggests them less often after that
+- Moves your wardrobe to another phone or computer as a file, with no server
 - Remembers everything after a refresh, using the browser's localStorage
 - Works on phone and desktop, in light and dark mode
 
@@ -43,7 +44,7 @@ Every item gets a score for the day. The app combines the best few items for eac
 | Rule | What happens |
 | --- | --- |
 | Below 18°C | Adds a jacket or sweater |
-| Rain | Avoids white shoes and prefers darker bottoms |
+| Rain | Leaves out white and cream shoes when another pair will do, and prefers darker bottoms |
 | Office or interview | Prefers a formal shirt, trousers and smart shoes |
 | Festival | Prefers traditional wear if you have it |
 | Gym | Prefers sportswear |
@@ -59,12 +60,12 @@ Your fit choice changes the wearing tip. It does not change which clothes are pi
 The rules have tests. With Node 18 or newer, run:
 
 ```
-node --test tests/stylist.test.js
+node --test tests/*.test.js
 ```
 
 ## Privacy and API keys
 
-Your clothes and photos stay in your browser. The app does not upload them.
+Your clothes and photos stay in your browser. The app does not upload them. If you save a wardrobe file, it contains your clothes and photos, so share it only with people you trust. Your profile and saved outfits are not in the file.
 
 There is a "Connect AI later" section, but nothing is connected yet. The app never asks for an API key. Keys must not be stored in public frontend code. A real AI connection needs a backend or a serverless function.
 

@@ -245,6 +245,33 @@
     renderWardrobe();
   }
 
+  /* Move the wardrobe to another device as a file */
+
+  function exportWardrobe() {
+    const n = state.wardrobe.filter(function (i) { return !i.sample; }).length;
+    if (!n) { toast("Add some of your own clothes first. The samples are already on every device."); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([Transfer.toFile(state.wardrobe)], { type: "application/json" }));
+    a.download = "my-wardrobe.json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    toast((n === 1 ? "1 item" : n + " items") + " in your file. Open it in this app on your other device.");
+  }
+  function importWardrobe(file) {
+    if (file.size > 30e6) { toast("That file is too big to be a wardrobe file."); return; }
+    file.text().then(function (text) {
+      const r = Transfer.fromFile(text, state.wardrobe), n = r.items.length;
+      const before = state.wardrobe;
+      const extra = (r.already ? " " + r.already + " already here." : "") + (r.skipped ? " " + r.skipped + " could not be read." : "");
+      if (!n) { toast("Nothing new to add." + extra); return; }
+      state.wardrobe = r.items.concat(before);
+      if (!Store.save(state)) { state.wardrobe = before; toast("There is not enough room in this browser for that wardrobe. Nothing was changed."); return; }
+      filter = "All";
+      wardrobeChanged();
+      toast((n === 1 ? "1 item" : n + " items") + " added." + extra);
+    }).catch(function (e) { toast(e.message || "That file could not be read."); });
+  }
+
   function deleteItem(id) {
     const at = state.wardrobe.findIndex(function (i) { return i.id === id; });
     if (at < 0) return;
@@ -525,6 +552,7 @@
     "drop-photo": function (b) { batch.splice(Number(b.closest("[data-row]").dataset.row), 1); if (batch.length) renderBatch(); else $("#upload-dialog").close(); },
     "save-upload": saveBatch,
     "close-upload": function () { $("#upload-dialog").close(); batch = []; },
+    "export-wardrobe": exportWardrobe,
     "delete-item": function (b) { deleteItem(b.dataset.id); },
     "remove-samples": function () {
       const before = state.wardrobe.slice();
@@ -595,6 +623,7 @@
   });
   document.addEventListener("change", function (e) {
     if (e.target.matches("[data-upload]")) { startUpload(e.target.files); e.target.value = ""; }
+    if (e.target.id === "import-file" && e.target.files[0]) { importWardrobe(e.target.files[0]); e.target.value = ""; }
     if (e.target.dataset.u) changeRow(e.target);
   });
   $("#week").addEventListener("change", function (e) { if (e.target.dataset.k) changeDay(e.target); });
